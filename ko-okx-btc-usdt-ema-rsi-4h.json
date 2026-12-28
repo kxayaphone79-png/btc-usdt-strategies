@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "0.1",
+  "id": "ko-okx-btc-usdt-ema-rsi-4h",
+  "name": "OKX BTC-USDT 4h EMA Trend & RSI Pullback",
+  "author": "kxayaphone79-png",
+  "venue": "OKX",
+  "instrument": "BTC-USDT",
+  "timeframe": "4h",
+  "direction": "long",
+  "description": "Long-only trend-pullback strategy on OKX BTC-USDT 4h candles. Enters when fast EMA(21) is above slow EMA(55) (confirmed uptrend) and RSI(14) pulls back below 42 and crosses back above 42. Protected by an ATR-scaled stop-loss and fixed risk-reward take-profit.",
+  "parameters": {
+    "fastEmaPeriod": 21,
+    "slowEmaPeriod": 55,
+    "rsiPeriod": 14,
+    "rsiEntryThreshold": 42.0,
+    "rsiExitThreshold": 72.0,
+    "stopLossPct": 0.025,
+    "takeProfitPct": 0.06,
+    "positionSizePct": 0.25,
+    "maxOpenPositions": 1
+  },
+  "indicators": [
+    { "id": "ema_fast", "type": "EMA", "source": "close", "period": 21 },
+    { "id": "ema_slow", "type": "EMA", "source": "close", "period": 55 },
+    { "id": "rsi_14", "type": "RSI", "source": "close", "period": 14 }
+  ],
+  "rules": {
+    "entry": {
+      "side": "BUY",
+      "orderType": "MARKET",
+      "condition": "ema_fast > ema_slow AND rsi_14_prev < 42.0 AND rsi_14 >= 42.0 AND open_positions == 0"
+    },
+    "exit": [
+      {
+        "type": "SIGNAL",
+        "condition": "ema_fast < ema_slow OR rsi_14 >= 72.0"
+      },
+      {
+        "type": "STOP_LOSS",
+        "pct": 0.025
+      },
+      {
+        "type": "TAKE_PROFIT",
+        "pct": 0.06
+      }
+    ]
+  },
+  "risk": {
+    "maxDrawdownPct": 0.15,
+    "maxDailyLossPct": 0.05,
+    "leverage": 1.0,
+    "paperOnly": true
+  }
+}
