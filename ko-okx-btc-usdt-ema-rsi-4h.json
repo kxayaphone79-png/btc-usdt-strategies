@@ -7,43 +7,47 @@
   "instrument": "BTC-USDT",
   "timeframe": "4h",
   "direction": "long",
-  "description": "Long-only trend-pullback strategy on OKX BTC-USDT 4h candles. Enters when fast EMA(21) is above slow EMA(55) (confirmed uptrend) and RSI(14) pulls back below 42 and crosses back above 42. Protected by an ATR-scaled stop-loss and fixed risk-reward take-profit.",
+  "description": "Long-only OKX BTC-USDT 4h pullback strategy. Enters when EMA(21) is above EMA(55), close is at or above EMA(21), and RSI(14) is between 40 and 58. Uses ATR(14)-scaled stop-loss and take-profit levels.",
   "parameters": {
     "fastEmaPeriod": 21,
     "slowEmaPeriod": 55,
     "rsiPeriod": 14,
-    "rsiEntryThreshold": 42.0,
-    "rsiExitThreshold": 72.0,
-    "stopLossPct": 0.025,
-    "takeProfitPct": 0.06,
-    "positionSizePct": 0.25,
+    "rsiEntryMin": 40.0,
+    "rsiEntryMax": 58.0,
+    "atrPeriod": 14,
+    "stopLossAtrMultiplier": 2.0,
+    "takeProfitAtrMultiplier": 4.0,
+    "positionSizePct": 0.10,
     "maxOpenPositions": 1
   },
   "indicators": [
     { "id": "ema_fast", "type": "EMA", "source": "close", "period": 21 },
     { "id": "ema_slow", "type": "EMA", "source": "close", "period": 55 },
-    { "id": "rsi_14", "type": "RSI", "source": "close", "period": 14 }
+    { "id": "rsi_14", "type": "RSI", "source": "close", "period": 14 },
+    { "id": "atr_14", "type": "ATR", "period": 14 }
   ],
   "rules": {
     "entry": {
       "side": "BUY",
       "orderType": "MARKET",
-      "condition": "ema_fast > ema_slow AND rsi_14_prev < 42.0 AND rsi_14 >= 42.0 AND open_positions == 0"
+      "condition": "ema_fast > ema_slow AND close >= ema_fast AND rsi_14 >= 40.0 AND rsi_14 <= 58.0 AND open_positions == 0"
     },
     "exit": [
       {
-        "type": "SIGNAL",
-        "condition": "ema_fast < ema_slow OR rsi_14 >= 72.0"
-      },
-      {
         "type": "STOP_LOSS",
-        "pct": 0.025
+        "indicator": "atr_14",
+        "atrMultiplier": 2.0
       },
       {
         "type": "TAKE_PROFIT",
-        "pct": 0.06
+        "indicator": "atr_14",
+        "atrMultiplier": 4.0
       }
     ]
+  },
+  "execution": {
+    "feeBps": 10,
+    "slippageBps": 5
   },
   "risk": {
     "maxDrawdownPct": 0.15,
